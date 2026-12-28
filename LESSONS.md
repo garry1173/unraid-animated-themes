@@ -110,6 +110,16 @@ Notes for anyone building their own theme, or for handing to an AI assistant. Mo
 - `clip-path: polygon()` can only animate between shapes with the same number of points. Give every step the same point order, and use `evenodd` to cut holes.
 - Two overlapping holes cancel out with `evenodd`, so stop them growing when they touch.
 
+### Page transitions and big layers
+
+- Naming a layer much taller than the screen made the login page vanish at the start of the transition at full-screen size. It looked fine in a small window, so test at full size.
+- If you only need a layer for the send-off, name a tiny element and give it its size and artwork on the dashboard side.
+- Anything that moves separately, such as a character's pupils, has to be part of the send-off artwork too, or it gets left behind.
+
+### Bendy shapes
+
+- CSS can animate the outline of an SVG path with `d: path(...)`, as long as every step has the same commands in the same order. That's how the octopus's arms sway.
+
 ### Several themes on one page
 
 - Have each theme remove its sisters' blocks as well as its own. Then switching is just running another script.

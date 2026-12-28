@@ -26,6 +26,12 @@ A wolf howls in front of a red planet. Log in and he leaps, and claw marks tear 
 
 ![Wolf pack: a howling wolf leaps off his ledge and claw marks tear the login page open](themes/wolf-pack/banner.gif)
 
+### [Deep shift](themes/deep-shift)
+
+An octopus runs the night shift in a server room at the bottom of the sea. He covers his eyes while you type your password. Mostly.
+
+![Deep shift: an octopus covers his eyes, peeks, then squirts ink and jets away to reveal the dashboard](themes/deep-shift/banner.gif)
+
 ## Which Unraid versions?
 
 | Theme | Script | Run on a live server | Tested on copies of the pages |
@@ -33,6 +39,7 @@ A wolf howls in front of a red planet. Log in and he leaps, and claw marks tear 
 | Retro launch | [`retro-launch.sh`](themes/retro-launch/retro-launch.sh) | 7.4.1 | 7.4.1 |
 | Sun chariot | [`sun-chariot.sh`](themes/sun-chariot/sun-chariot.sh) | 7.4.1 | 7.3.3, 7.4.1 |
 | Wolf pack | [`wolf-pack.sh`](themes/wolf-pack/wolf-pack.sh) | 7.4.1 | 7.3.3, 7.4.1 |
+| Deep shift | [`deep-shift.sh`](themes/deep-shift/deep-shift.sh) | 7.4.1 | 7.3.3, 7.4.1 |
 
 Each script only runs on the versions listed in its `OK_VERSIONS` setting. On anything else it leaves your pages alone and sends a notification.
 
@@ -59,7 +66,7 @@ Each script only runs on the versions listed in its `OK_VERSIONS` setting. On an
 |---|---|
 | `SHOW_NAME=""` | Name in the big lettering. Leave it empty to use your server's name. Letters, numbers, spaces and `- . _` only. |
 | `HEADER="true"` | Set to `"false"` to keep your own banner. The send-off still works. |
-| `SPLASHDOWN`, `SUNSET` or `SLEEP` | The theme's logout scene. Set to `"false"` to turn it off. |
+| `SPLASHDOWN`, `SUNSET`, `SLEEP` or `NIGHTCAP` | The theme's logout scene. Set to `"false"` to turn it off. |
 | `OK_VERSIONS="..."` | Unraid versions the script is allowed to run on. |
 | `DISABLE="false"` | Set to `"true"` and run once to put the stock pages back. |
 
@@ -89,7 +96,7 @@ The themes only change the web pages, so you can still turn them off over SSH, o
 **Turn it off for good.** This sets `DISABLE` to `"true"` in every saved copy of these themes and runs it:
 
 ```
-for f in $(grep -lE '^START="<!-- (retro-launch|sun-chariot|wolf-pack) start' /boot/config/plugins/user.scripts/scripts/*/script); do
+for f in $(grep -lE '^START="<!-- (retro-launch|sun-chariot|wolf-pack|deep-shift) start' /boot/config/plugins/user.scripts/scripts/*/script); do
   sed -i 's/^DISABLE="false"/DISABLE="true"/' "$f" && bash "$f"
 done
 ```
@@ -99,7 +106,7 @@ You should see `Stock pages restored.` Then refresh the login page.
 **If that doesn't work,** this takes the theme straight out of the pages. It comes back at the next array start if the script is still scheduled:
 
 ```
-for t in retro-launch sun-chariot wolf-pack; do
+for t in retro-launch sun-chariot wolf-pack deep-shift; do
   sed -i "/<!-- $t start -->/,/<!-- $t end -->/d" /usr/local/emhttp/plugins/dynamix/include/.login.php /usr/local/emhttp/plugins/dynamix/include/DefaultPageLayout.php
 done
 ```
@@ -131,12 +138,13 @@ bash wolf-pack.sh show
 
 ## Credits
 
-Idea and testing by me. Code and artwork by Claude (Anthropic). Scripts are under the [MIT License](LICENSE).
+Ideas and testing by me, code and artwork by Claude (Anthropic). Deep shift was Claude's own idea. Scripts are under the [MIT License](LICENSE).
 
 The built-in fonts are all under the [SIL Open Font License 1.1](https://openfontlicense.org):
 
 - **Retro launch:** Jost (© 2020 The Jost Project Authors) and B612 Mono (© 2012 The B612 Project Authors)
 - **Sun chariot:** GFS Neohellenic (© 2007 Greek Font Society), cut down to Latin characters and renamed
 - **Wolf pack:** Chakra Petch (© 2018 The Chakra Petch Project Authors), cut down to Latin characters
+- **Deep shift:** Baloo 2 (© 2019 The Baloo 2 Project Authors), cut down to Latin characters, with lettering drawn from Modak (© 2015 Ek Type)
 
 Not affiliated with Unraid or NASA.
