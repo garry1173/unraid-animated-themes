@@ -25,6 +25,9 @@ SHOW_NAME=""
 # Matching animated dashboard header. "false" keeps your own banner (the liftoff still works).
 HEADER="true"
 
+# Splashdown scene after you press Logout. "false" uses the launch page for that too.
+SPLASHDOWN="true"
+
 # Unraid versions this has been checked on, separated by spaces. On any other version it
 # leaves the stock pages alone and sends a notification.
 OK_VERSIONS="7.4.1"
@@ -277,7 +280,52 @@ html body::after{translate:calc(var(--latch)*var(--lx)) calc(var(--latch)*var(--
 @keyframes om-earthrise{from{transform:translateY(calc(var(--u)*var(--er)*2.4))}to{transform:none}}
 @keyframes om-wipe{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
 RETRO_CSS
-    echo "</style>"; echo "$END"
+    echo "</style>"
+    # Only on the page you get after pressing Logout: a splashdown instead of the launch.
+    # With splashdown off, just show the logged-out message as a message, not a red alarm.
+    echo "<?php if ((\$_SERVER['REQUEST_URI'] ?? '') == '/logout'): ?>"; echo "<style>"
+    if [ "$SPLASHDOWN" = "true" ]; then cat <<'RETRO_CSS'
+/* logged out: the capsule comes down at sunset and splashes into the ocean */
+html{--hz:70vh;--cx:50%;--cap:15vh;--drop:3.6s;view-transition-name:none!important}
+@media (min-width:1240px) and (min-aspect-ratio:3/2),(max-width:1239px) and (max-height:500px) and (min-aspect-ratio:3/2){html{--cx:calc(var(--u)*(var(--tl) + var(--tw)/2))}}
+@media (max-aspect-ratio:3/2){html{--hz:84vh;--cap:min(12vh,24vw)}}
+@supports (height:1svh){@media (max-aspect-ratio:3/2){html{--hz:84svh;--cap:min(12svh,24vw)}}}
+@media (max-width:500px){html{--hz:90vh;--cap:min(10vh,22vw)}html:has(#login .form form) #login{padding-top:3vh}html:has(#login .form form) #login .logo{margin-bottom:1.1rem}html:has(#login .form form) #login .content{padding:1.9rem 1.5rem 1.4rem}html:has(#login .form form) #login .form p.error{margin-bottom:1rem;padding:.55rem .8rem}}
+@supports (height:1svh){@media (max-width:500px){html{--hz:90svh;--cap:min(10svh,22vw)}}}
+/* sky and a sunset in the mission stripes */
+html:has(#login .form form)::before{left:0;top:0;width:100%;height:var(--hz);background:radial-gradient(circle at var(--cx) 100%,#efb23e 0 calc(var(--hz)*.15),#e5752b calc(var(--hz)*.15 + 1px) calc(var(--hz)*.215),#c8372d calc(var(--hz)*.215 + 1px) calc(var(--hz)*.28),#3f8f8b calc(var(--hz)*.28 + 1px) calc(var(--hz)*.345),transparent calc(var(--hz)*.345 + 1px)),linear-gradient(#101b33 35%,#2a2c4d 65%,#6b3a4e 88%,#a5503f)}
+html:has(#login .form form)::after{display:none}
+html:has(#login .form form) #login .content::before,html:has(#login .form form) #login h2::before{-webkit-mask-image:linear-gradient(#000 30%,transparent 58%);mask-image:linear-gradient(#000 30%,transparent 58%)}
+/* far water, capsule and parachutes, splash, near water */
+html:has(#login .form form) body::before,html:has(#login .form form) #login .logo::after{content:"";display:block;position:fixed;pointer-events:none;left:0;right:auto;width:calc(100% + 160px);height:auto;bottom:-60px;clip-path:none;transform:none;border-radius:0}
+html:has(#login .form form) body::before{z-index:-4;top:calc(var(--hz) - 16px);background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 160 20%22%3E%3Cpath d=%22M0 10Q20 0 40 10T80 10T120 10T160 10V20H0Z%22 fill=%22%232c6a70%22/%3E%3Cpath d=%22M0 10Q20 0 40 10T80 10T120 10T160 10%22 fill=%22none%22 stroke=%22%237fb8ae%22 stroke-width=%223%22/%3E%3C/svg%3E") 0 0/160px 20px repeat-x,linear-gradient(#2c6a70,#1f4f5c 40%) 0 19px/100% 100% no-repeat}
+html:has(#login .form form) #login .logo::after{z-index:-1;top:calc(var(--hz) + var(--cap)*.32);background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 160 20%22%3E%3Cpath d=%22M0 10Q20 0 40 10T80 10T120 10T160 10V20H0Z%22 fill=%22%231b4453%22/%3E%3Cpath d=%22M0 10Q20 0 40 10T80 10T120 10T160 10%22 fill=%22none%22 stroke=%22%233f8f8b%22 stroke-width=%223%22/%3E%3C/svg%3E") 40px 0/160px 20px repeat-x,linear-gradient(#1b4453,#101b33 70%) 0 19px/100% 100% no-repeat}
+html:has(#login .form form) #login .logo{overflow:visible}
+html:has(#login .form form) body::after{z-index:-2;left:calc(var(--cx) - var(--cap)/2);top:calc(var(--hz) - var(--cap)*.37);width:var(--cap);height:calc(var(--cap)*.85);transform:none;transform-origin:50% 0;translate:none;transition:none;background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 200 170%22%3E%3Cpath d=%22M86 0H114V16H86Z%22 fill=%22%23747c7d%22/%3E%3Cpath d=%22M72 14H128L140 34H60Z%22 fill=%22%23aeb4b0%22/%3E%3Cpath d=%22M60 34H140L186 128H14Z%22 fill=%22%23efe6cf%22/%3E%3Cpath d=%22M100 34H140L186 128H100Z%22 fill=%22%23d6ccb2%22/%3E%3Cpath d=%22M39 77H161L168 91H32Z%22 fill=%22%23c8372d%22/%3E%3Cpath d=%22M85 44H115V68H85Z%22 fill=%22%23101b33%22/%3E%3Cpath d=%22M90 49H110V63H90Z%22 fill=%22%23efb23e%22/%3E%3Ccircle cx=%2262%22 cy=%22108%22 r=%228%22 fill=%22%23101b33%22/%3E%3Ccircle cx=%22100%22 cy=%22108%22 r=%228%22 fill=%22%23101b33%22/%3E%3Ccircle cx=%22138%22 cy=%22108%22 r=%228%22 fill=%22%23101b33%22/%3E%3Cpath d=%22M14 128H186Q196 128 192 140Q160 168 100 168T8 140Q4 128 14 128Z%22 fill=%22%2336423a%22/%3E%3Cpath d=%22M8 140Q40 168 100 168T192 140Q150 152 100 152T8 140Z%22 fill=%22%2317233d%22/%3E%3C/svg%3E") 0 0/100% 100% no-repeat;view-transition-name:none}
+html:has(#login .form form) #login::after{z-index:-3;left:calc(var(--cx) - var(--cap));top:calc(var(--hz) - var(--cap)*2.01);width:calc(var(--cap)*2);height:calc(var(--cap)*1.66);transform-origin:50% 100%;clip-path:none;transition:none;opacity:0;background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 400 332%22%3E%3Cg transform=%22rotate(-33 200 330)%22%3E%3Cg fill=%22none%22 stroke=%22%23efe6cf%22 stroke-width=%221.6%22 opacity=%22.75%22%3E%3Cpath d=%22M122 80L200 330%22/%3E%3Cpath d=%22M144 80L200 330%22/%3E%3Cpath d=%22M166 80L200 330%22/%3E%3Cpath d=%22M188 80L200 330%22/%3E%3Cpath d=%22M212 80L200 330%22/%3E%3Cpath d=%22M234 80L200 330%22/%3E%3Cpath d=%22M256 80L200 330%22/%3E%3Cpath d=%22M278 80L200 330%22/%3E%3C/g%3E%3Cpath d=%22M122 80A78 66 0 0 1 278 80Z%22 fill=%22%23c8372d%22/%3E%3Cpath d=%22M144 80A56 66 0 0 1 256 80Z%22 fill=%22%23efe6cf%22/%3E%3Cpath d=%22M166 80A34 66 0 0 1 234 80Z%22 fill=%22%23c8372d%22/%3E%3Cpath d=%22M188 80A12 66 0 0 1 212 80Z%22 fill=%22%23efe6cf%22/%3E%3Cpath d=%22M122 80q11 9 22 0q11 9 22 0q11 9 22 0q12 9 24 0q11 9 22 0q11 9 22 0q11 9 22 0%22 fill=%22none%22 stroke=%22%23101b33%22 stroke-width=%223%22/%3E%3C/g%3E%3Cg transform=%22rotate(33 200 330)%22%3E%3Cg fill=%22none%22 stroke=%22%23efe6cf%22 stroke-width=%221.6%22 opacity=%22.75%22%3E%3Cpath d=%22M122 80L200 330%22/%3E%3Cpath d=%22M144 80L200 330%22/%3E%3Cpath d=%22M166 80L200 330%22/%3E%3Cpath d=%22M188 80L200 330%22/%3E%3Cpath d=%22M212 80L200 330%22/%3E%3Cpath d=%22M234 80L200 330%22/%3E%3Cpath d=%22M256 80L200 330%22/%3E%3Cpath d=%22M278 80L200 330%22/%3E%3C/g%3E%3Cpath d=%22M122 80A78 66 0 0 1 278 80Z%22 fill=%22%23c8372d%22/%3E%3Cpath d=%22M144 80A56 66 0 0 1 256 80Z%22 fill=%22%23efe6cf%22/%3E%3Cpath d=%22M166 80A34 66 0 0 1 234 80Z%22 fill=%22%23c8372d%22/%3E%3Cpath d=%22M188 80A12 66 0 0 1 212 80Z%22 fill=%22%23efe6cf%22/%3E%3Cpath d=%22M122 80q11 9 22 0q11 9 22 0q11 9 22 0q12 9 24 0q11 9 22 0q11 9 22 0q11 9 22 0%22 fill=%22none%22 stroke=%22%23101b33%22 stroke-width=%223%22/%3E%3C/g%3E%3Cg transform=%22rotate(0 200 330)%22%3E%3Cg fill=%22none%22 stroke=%22%23efe6cf%22 stroke-width=%221.6%22 opacity=%22.75%22%3E%3Cpath d=%22M122 80L200 330%22/%3E%3Cpath d=%22M144 80L200 330%22/%3E%3Cpath d=%22M166 80L200 330%22/%3E%3Cpath d=%22M188 80L200 330%22/%3E%3Cpath d=%22M212 80L200 330%22/%3E%3Cpath d=%22M234 80L200 330%22/%3E%3Cpath d=%22M256 80L200 330%22/%3E%3Cpath d=%22M278 80L200 330%22/%3E%3C/g%3E%3Cpath d=%22M122 80A78 66 0 0 1 278 80Z%22 fill=%22%23c8372d%22/%3E%3Cpath d=%22M144 80A56 66 0 0 1 256 80Z%22 fill=%22%23efe6cf%22/%3E%3Cpath d=%22M166 80A34 66 0 0 1 234 80Z%22 fill=%22%23c8372d%22/%3E%3Cpath d=%22M188 80A12 66 0 0 1 212 80Z%22 fill=%22%23efe6cf%22/%3E%3Cpath d=%22M122 80q11 9 22 0q11 9 22 0q11 9 22 0q12 9 24 0q11 9 22 0q11 9 22 0q11 9 22 0%22 fill=%22none%22 stroke=%22%23101b33%22 stroke-width=%223%22/%3E%3C/g%3E%3C/svg%3E") 0 0/100% 100% no-repeat;view-transition-name:none}
+html:has(#login .form form) #login .logo::before{content:"";display:block;position:fixed;pointer-events:none;z-index:-2;left:calc(var(--cx) - var(--cap)*1.3);top:calc(var(--hz) - var(--cap)*.88);width:calc(var(--cap)*2.6);height:calc(var(--cap)*1.3);transform:none;transform-origin:50% 100%;border-radius:0;opacity:0;background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 400 200%22%3E%3Cg fill=%22%23efe6cf%22%3E%3Cellipse cx=%22365%22 cy=%22151%22 rx=%225%22 ry=%227.5%22 transform=%22rotate(76 365 151)%22/%3E%3Cellipse cx=%22317%22 cy=%22136%22 rx=%228%22 ry=%2212.0%22 transform=%22rotate(64 317 136)%22/%3E%3Cellipse cx=%22340%22 cy=%2286%22 rx=%226%22 ry=%229.0%22 transform=%22rotate(52 340 86)%22/%3E%3Cellipse cx=%22287%22 cy=%2291%22 rx=%229%22 ry=%2213.5%22 transform=%22rotate(40 287 91)%22/%3E%3Cellipse cx=%22280%22 cy=%2247%22 rx=%226%22 ry=%229.0%22 transform=%22rotate(28 280 47)%22/%3E%3Cellipse cx=%22233%22 cy=%2280%22 rx=%227%22 ry=%2210.5%22 transform=%22rotate(16 233 80)%22/%3E%3Cellipse cx=%22167%22 cy=%2280%22 rx=%227%22 ry=%2210.5%22 transform=%22rotate(-16 167 80)%22/%3E%3Cellipse cx=%22120%22 cy=%2247%22 rx=%226%22 ry=%229.0%22 transform=%22rotate(-28 120 47)%22/%3E%3Cellipse cx=%22113%22 cy=%2291%22 rx=%229%22 ry=%2213.5%22 transform=%22rotate(-40 113 91)%22/%3E%3Cellipse cx=%2260%22 cy=%2286%22 rx=%226%22 ry=%229.0%22 transform=%22rotate(-52 60 86)%22/%3E%3Cellipse cx=%2283%22 cy=%22136%22 rx=%228%22 ry=%2212.0%22 transform=%22rotate(-64 83 136)%22/%3E%3Cellipse cx=%2235%22 cy=%22151%22 rx=%225%22 ry=%227.5%22 transform=%22rotate(-76 35 151)%22/%3E%3C/g%3E%3Cpath d=%22M110 200Q80 120 60 100Q120 130 140 170Q150 110 145 80Q180 120 185 165Q200 120 200 90Q202 120 215 165Q222 120 255 80Q250 110 260 170Q280 130 340 100Q320 120 290 200Z%22 fill=%22%23a9d3cc%22/%3E%3C/svg%3E") 0 0/100% 100% no-repeat}
+html:has(#login .form form) #login::before,html:has(#login .form form) #login .wordmark::before{animation:none}
+/* a friendly message instead of the red alarm */
+html:has(#login .form form) #login .form p.error{animation:none;color:#12261a;background:#cfe3c6;border-color:#5f7a62;box-shadow:none}
+html:has(#login .form form) #login .form p.error::before{content:"Mission complete";display:block;font-weight:500;font-size:1.125em}
+@media (prefers-reduced-motion:no-preference){
+html:has(#login .form form) body::before{animation:om-sea 9s linear infinite}
+html:has(#login .form form) #login .logo::after{animation:om-sea 6s linear infinite reverse}
+html:has(#login .form form) body::after{animation:om-drop var(--drop) linear backwards,om-sway calc(var(--drop)/2) ease-in-out 2 alternate,om-dunk 1.4s ease-out var(--drop),om-bob 3.6s ease-in-out calc(var(--drop) + 1.4s) infinite}
+html:has(#login .form form) #login::after{animation:om-drop var(--drop) linear both,om-sway calc(var(--drop)/2) ease-in-out 2 alternate,om-collapse 2.4s ease-in var(--drop) both}
+html:has(#login .form form) #login .logo::before{animation:om-splash 1.1s ease-out calc(var(--drop) - .05s) both}
+}
+@keyframes om-sea{to{transform:translateX(-160px)}}
+@keyframes om-drop{from{translate:0 -78vh}to{translate:none}}
+@keyframes om-sway{from{rotate:-4deg}to{rotate:4deg}}
+@keyframes om-dunk{0%{rotate:-4deg;transform:none}25%{rotate:5deg;transform:translateY(22%)}60%{rotate:-3deg;transform:translateY(-7%)}100%{rotate:0deg;transform:none}}
+@keyframes om-bob{0%,100%{transform:none}25%{transform:translateY(3%) rotate(2.5deg)}75%{transform:translateY(-3%) rotate(-2.5deg)}}
+@keyframes om-collapse{from{opacity:1;transform:none}70%{opacity:1}to{opacity:0;transform:translateY(12%) rotate(58deg) scale(.8,.35)}}
+@keyframes om-splash{0%{opacity:0;transform:scale(.3,.05)}12%{opacity:1}40%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.25,.15)}}
+RETRO_CSS
+    else echo "#login .form p.error{animation:none!important;color:#12261a;background:#cfe3c6;border-color:#5f7a62;box-shadow:none}"; fi
+    echo "</style>"; echo "<?php endif; ?>"
+    echo "$END"
   } > "$WORK/login.block"
 
   # ---- dashboard ----

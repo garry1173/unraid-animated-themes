@@ -2,11 +2,13 @@
 
 ![Retro space launch login page: a rocket flies in, then blasts off past the Moon](banner.gif)
 
-A retro space-themed login page with your server's name in big lettering. The rocket flies in when the page loads and blasts off when you log in. It also adds a matching animated dashboard header.
+A retro space-themed login page with your server's name in big lettering. The rocket flies in when the page loads and blasts off when you log in. When you log out, the capsule splashes down at sunset. It also adds a matching animated dashboard header.
 
 ![The matching Unraid dashboard header: a rocket trailing retro stripes towards the Moon](header.gif)
 
-It's all CSS and SVG, with no JavaScript, and it loads nothing from the internet.
+![The logout page: a capsule drifts down under three striped parachutes and splashes into the ocean](splashdown.gif)
+
+It's all CSS and SVG, with no JavaScript, and it loads nothing from the internet. One small line of PHP checks whether you've just logged out.
 
 **Checked on Unraid 7.4.1 only.** Unofficial, made with AI help, no warranty. It runs as root like any user script, so read it before you run it.
 
@@ -30,6 +32,7 @@ It's all CSS and SVG, with no JavaScript, and it loads nothing from the internet
 |---|---|
 | `SHOW_NAME=""` | Name in the big lettering. Leave it empty to use your server's name. Letters, numbers, spaces and `- . _` only. |
 | `HEADER="true"` | Set to `"false"` to keep your own banner. The liftoff still works. |
+| `SPLASHDOWN="true"` | The splashdown scene after you press Logout. Set to `"false"` to turn it off. |
 | `OK_VERSIONS="7.4.1"` | Unraid versions the script is allowed to run on. |
 | `DISABLE="false"` | Set to `"true"` and run once to put the stock pages back. |
 
@@ -79,6 +82,8 @@ sed -i '/<!-- retro-launch start -->/,/<!-- retro-launch end -->/d' /usr/local/e
 - **Old page still showing:** refresh with Ctrl+F5.
 - **No header:** check that Show banner is set to Yes.
 - **No movement:** your device may be set to reduce motion, which turns the animations off.
+- **No splashdown:** it only plays when you press Logout. If Unraid logs you out by itself, you get the normal login page.
+- **No liftoff:** logging back in straight from the splashdown page goes directly to the dashboard. Open the login page normally to see the launch.
 - **Using a theme.park login page:** this script replaces it. Turn the theme.park one off so they don't compete.
 
 ## Credits
