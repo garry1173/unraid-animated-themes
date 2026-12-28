@@ -86,6 +86,10 @@ sed -i '/<!-- retro-launch start -->/,/<!-- retro-launch end -->/d' /usr/local/e
 - **No liftoff:** logging back in straight from the splashdown page goes directly to the dashboard. Open the login page normally to see the launch.
 - **Using a theme.park login page:** this script replaces it. Turn the theme.park one off so they don't compete.
 
+## Making your own
+
+[LESSONS.md](LESSONS.md) covers how the login page works, what broke along the way and how to avoid it. You can hand it to an AI assistant as a starting point.
+
 ## Credits
 
 Built-in fonts are Jost (© 2020 The Jost Project Authors) and B612 Mono (© 2012 The B612 Project Authors), both under the [SIL Open Font License 1.1](https://openfontlicense.org).
