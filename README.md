@@ -52,6 +52,27 @@ Either:
 
 The script only changes two web pages that Unraid keeps in memory. It doesn't write to your array or flash drive.
 
+## Locked out?
+
+The theme only changes the web pages, so you can still turn it off over SSH, or with a keyboard and monitor plugged into the server.
+
+**Turn it off for good.** This sets `DISABLE` to `"true"` in your saved script and runs it:
+
+```
+f=$(grep -l 'retro-launch start' /boot/config/plugins/user.scripts/scripts/*/script)
+sed -i 's/^DISABLE="false"/DISABLE="true"/' "$f" && bash "$f"
+```
+
+You should see `Stock pages restored.` Then refresh the login page.
+
+**If that doesn't work,** this takes the theme straight out of the pages. It comes back at the next array start if the script is still scheduled:
+
+```
+sed -i '/<!-- retro-launch start -->/,/<!-- retro-launch end -->/d' /usr/local/emhttp/plugins/dynamix/include/.login.php /usr/local/emhttp/plugins/dynamix/include/DefaultPageLayout.php
+```
+
+**No terminal?** Shut the server down, plug its flash drive into another computer and open `config/plugins/user.scripts/scripts/`. In this theme's folder, open the file called `script`, change `DISABLE` to `"true"` and save. Put the drive back and start the server.
+
 ## If something's wrong
 
 - **Nothing changed:** run it in User Scripts and read the output. It says why it stopped.
