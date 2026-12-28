@@ -64,4 +64,6 @@ The script only changes two web pages that Unraid keeps in memory. It doesn't wr
 
 Built-in fonts are Jost (© 2020 The Jost Project Authors) and B612 Mono (© 2012 The B612 Project Authors), both under the [SIL Open Font License 1.1](https://openfontlicense.org).
 
+Idea and testing by me. Code and artwork by Claude (Anthropic).
+
 Not affiliated with Unraid or NASA.
