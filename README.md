@@ -1,39 +1,66 @@
-# Retro space launch theme for Unraid
+# Animated themes for Unraid
 
-![Retro space launch login page: a rocket flies in, then blasts off past the Moon](banner.gif)
+Animated login pages, logout scenes and matching dashboard banners for Unraid. Each one shows your own server's name in big lettering, plays a send-off when you log in, and has its own scene for when you log out.
 
-A retro space-themed login page with your server's name in big lettering. The rocket flies in when the page loads and blasts off when you log in. When you log out, the capsule splashes down at sunset. It also adds a matching animated dashboard header.
+They're all CSS and SVG, with no JavaScript, and they load nothing from the internet. One small line of PHP checks whether you've just logged out.
 
-![The matching Unraid dashboard header: a rocket trailing retro stripes towards the Moon](header.gif)
+**Unofficial, made with AI help, no warranty.** These run as root like any user script, so read one before you run it. I'll try to keep them updated as I update my own server, but I can't offer tech support.
 
-![The logout page: a capsule drifts down under three striped parachutes and splashes into the ocean](splashdown.gif)
+## The themes
 
-It's all CSS and SVG, with no JavaScript, and it loads nothing from the internet. One small line of PHP checks whether you've just logged out.
+### [Retro launch](themes/retro-launch)
 
-**Checked on Unraid 7.4.1 only.** Unofficial, made with AI help, no warranty. It runs as root like any user script, so read it before you run it.
+A rocket flies in, then blasts off when you log in. Log out and the capsule splashes down at sunset.
+
+![Retro launch: a rocket flies in, then blasts off past the Moon](themes/retro-launch/banner.gif)
+
+### [Sun chariot](themes/sun-chariot)
+
+Apollo drives his four-horse chariot across space. Log in and the sun floods the screen. Log out and he drives it down into the ocean.
+
+![Sun chariot: Apollo's galloping horses charge off and the sun floods the screen](themes/sun-chariot/banner.gif)
+
+### [Wolf pack](themes/wolf-pack)
+
+A wolf howls in front of a red planet. Log in and he leaps, and claw marks tear the page open. Log out and the pack goes to sleep in the snow.
+
+![Wolf pack: a howling wolf leaps off his ledge and claw marks tear the login page open](themes/wolf-pack/banner.gif)
+
+## Which Unraid versions?
+
+| Theme | Script | Run on a live server | Tested on copies of the pages |
+|---|---|---|---|
+| Retro launch | [`retro-launch.sh`](themes/retro-launch/retro-launch.sh) | 7.4.1 | 7.4.1 |
+| Sun chariot | [`sun-chariot.sh`](themes/sun-chariot/sun-chariot.sh) | 7.4.1 | 7.3.3, 7.4.1 |
+| Wolf pack | [`wolf-pack.sh`](themes/wolf-pack/wolf-pack.sh) | 7.4.1 | 7.3.3, 7.4.1 |
+
+Each script only runs on the versions listed in its `OK_VERSIONS` setting. On anything else it leaves your pages alone and sends a notification.
 
 ## What you need
 
 - The **User Scripts** plugin, from the Apps tab
-- An up-to-date browser. Older ones still show the page, but may skip the liftoff.
+- An up-to-date browser. Older ones still show the page, but may skip the send-off when you log in.
 
 ## Install
 
-1. Go to **Settings > User Scripts > Add New Script** and give it a name.
-2. Edit the script, delete what's there, and paste in all of `retro-launch.sh`. Some lines are very long, so copy from the downloaded file rather than from a chat or web page.
-3. Check the settings at the top (see below) and save.
-4. For the header, go to **Settings > Display Settings** and set **Show banner** to **Yes**.
-5. Press **Run Script**, then log out to see it.
-6. If you're happy with it, set the schedule to **At First Array Start Only**. Unraid resets its web pages on every reboot, so the script has to run again each time.
+1. Pick a theme and download its script with GitHub's **Download raw file** button.
+2. Go to **Settings > User Scripts > Add New Script** and give it a name.
+3. Edit the script, delete what's there, and paste in the whole file.
+4. Check the settings at the top (see below) and save.
+5. For the banner, go to **Settings > Display Settings** and set **Show banner** to **Yes**.
+6. Press **Run Script**, then log out to see it.
+7. If you're happy with it, set the schedule to **At First Array Start Only**. Unraid resets its web pages on every reboot, so the script has to run again each time.
+
+**Switching themes:** just run a different one. Each script clears out the others first. Only leave one of them scheduled, though, or the last one to run after a reboot wins.
 
 ## Settings
 
 | Setting | What it does |
 |---|---|
 | `SHOW_NAME=""` | Name in the big lettering. Leave it empty to use your server's name. Letters, numbers, spaces and `- . _` only. |
-| `HEADER="true"` | Set to `"false"` to keep your own banner. The liftoff still works. |
-| `SPLASHDOWN="true"` | The splashdown scene after you press Logout. Set to `"false"` to turn it off. |
-| `OK_VERSIONS="7.4.1"` | Unraid versions the script is allowed to run on. |
+| `HEADER="true"` | Set to `"false"` to keep your own banner. The send-off still works. |
+| `SPLASHDOWN`, `SUNSET` or `SLEEP` | The theme's logout scene. Set to `"false"` to turn it off. |
+| `OK_VERSIONS="..."` | Unraid versions the script is allowed to run on. |
 | `DISABLE="false"` | Set to `"true"` and run once to put the stock pages back. |
 
 ## After an Unraid update
@@ -53,17 +80,18 @@ Either:
 - set `DISABLE="true"` and run it once, or
 - turn off the schedule and reboot.
 
-The script only changes two web pages that Unraid keeps in memory. It doesn't write to your array or flash drive.
+The scripts only change two web pages that Unraid keeps in memory. They don't write to your array or flash drive.
 
 ## Locked out?
 
-The theme only changes the web pages, so you can still turn it off over SSH, or with a keyboard and monitor plugged into the server.
+The themes only change the web pages, so you can still turn them off over SSH, or with a keyboard and monitor plugged into the server.
 
-**Turn it off for good.** This sets `DISABLE` to `"true"` in your saved script and runs it:
+**Turn it off for good.** This sets `DISABLE` to `"true"` in every saved copy of these themes and runs it:
 
 ```
-f=$(grep -l 'retro-launch start' /boot/config/plugins/user.scripts/scripts/*/script)
-sed -i 's/^DISABLE="false"/DISABLE="true"/' "$f" && bash "$f"
+for f in $(grep -lE '^START="<!-- (retro-launch|sun-chariot|wolf-pack) start' /boot/config/plugins/user.scripts/scripts/*/script); do
+  sed -i 's/^DISABLE="false"/DISABLE="true"/' "$f" && bash "$f"
+done
 ```
 
 You should see `Stock pages restored.` Then refresh the login page.
@@ -71,7 +99,9 @@ You should see `Stock pages restored.` Then refresh the login page.
 **If that doesn't work,** this takes the theme straight out of the pages. It comes back at the next array start if the script is still scheduled:
 
 ```
-sed -i '/<!-- retro-launch start -->/,/<!-- retro-launch end -->/d' /usr/local/emhttp/plugins/dynamix/include/.login.php /usr/local/emhttp/plugins/dynamix/include/DefaultPageLayout.php
+for t in retro-launch sun-chariot wolf-pack; do
+  sed -i "/<!-- $t start -->/,/<!-- $t end -->/d" /usr/local/emhttp/plugins/dynamix/include/.login.php /usr/local/emhttp/plugins/dynamix/include/DefaultPageLayout.php
+done
 ```
 
 **No terminal?** Shut the server down, plug its flash drive into another computer and open `config/plugins/user.scripts/scripts/`. In this theme's folder, open the file called `script`, change `DISABLE` to `"true"` and save. Put the drive back and start the server.
@@ -79,12 +109,21 @@ sed -i '/<!-- retro-launch start -->/,/<!-- retro-launch end -->/d' /usr/local/e
 ## If something's wrong
 
 - **Nothing changed:** run it in User Scripts and read the output. It says why it stopped.
+- **"Incomplete or damaged":** part of the script got lost when it was copied. Paste the whole file in again.
 - **Old page still showing:** refresh with Ctrl+F5.
-- **No header:** check that Show banner is set to Yes.
+- **No banner:** check that Show banner is set to Yes.
 - **No movement:** your device may be set to reduce motion, which turns the animations off.
-- **No splashdown:** it only plays when you press Logout. If Unraid logs you out by itself, you get the normal login page.
-- **No liftoff:** logging back in straight from the splashdown page goes directly to the dashboard. Open the login page normally to see the launch.
-- **Using a theme.park login page:** this script replaces it. Turn the theme.park one off so they don't compete.
+- **No logout scene:** it only plays when you press Logout. If Unraid logs you out by itself, you get the normal login page.
+- **No send-off:** your browser may not support it yet. Logging back in straight from the logout scene also skips it.
+- **Using a theme.park login page:** these replace it. Turn the theme.park one off so they don't compete.
+
+## Reading the styling
+
+The CSS is compressed into short lines so that editors and chat apps can't break it when you copy it. Each script checks it's intact before using it. To read it, run the script with `show` on a server with a supported version. It prints the CSS and changes nothing:
+
+```
+bash wolf-pack.sh show
+```
 
 ## Making your own
 
@@ -92,8 +131,12 @@ sed -i '/<!-- retro-launch start -->/,/<!-- retro-launch end -->/d' /usr/local/e
 
 ## Credits
 
-Built-in fonts are Jost (© 2020 The Jost Project Authors) and B612 Mono (© 2012 The B612 Project Authors), both under the [SIL Open Font License 1.1](https://openfontlicense.org).
+Idea and testing by me. Code and artwork by Claude (Anthropic). Scripts are under the [MIT License](LICENSE).
 
-Idea and testing by me. Code and artwork by Claude (Anthropic).
+The built-in fonts are all under the [SIL Open Font License 1.1](https://openfontlicense.org):
+
+- **Retro launch:** Jost (© 2020 The Jost Project Authors) and B612 Mono (© 2012 The B612 Project Authors)
+- **Sun chariot:** GFS Neohellenic (© 2007 Greek Font Society), cut down to Latin characters and renamed
+- **Wolf pack:** Chakra Petch (© 2018 The Chakra Petch Project Authors), cut down to Latin characters
 
 Not affiliated with Unraid or NASA.

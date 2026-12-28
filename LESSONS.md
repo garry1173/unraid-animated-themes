@@ -1,6 +1,6 @@
 # Lessons learned: theming the Unraid login page
 
-Notes for anyone building their own theme, or for handing to an AI assistant. Everything here was worked out on **Unraid 7.4.1**. Check it against your own version, as page layouts can change between releases.
+Notes for anyone building their own theme, or for handing to an AI assistant. Most of this was worked out on **Unraid 7.4.1**, with some notes on 7.3. Check it against your own version, as page layouts can change between releases.
 
 ## Where things are
 
@@ -72,8 +72,51 @@ Notes for anyone building their own theme, or for handing to an AI assistant. Ev
 4. Try a wrong password, a normal login using Enter, and a logout.
 5. Keep an SSH session open the first time you run it for real.
 
+## Lessons from the newer themes
+
+### Long lines break when people paste them
+
+- The first version had lines up to 39,000 characters. On one server it came up with half the artwork and the stock login box. Splitting the long lines on purpose gave exactly the same picture, so that's the likely cause.
+- One stray line break inside a quoted `url("...")` stops the browser reading everything after it.
+- The fix: compress the CSS, encode it as base64 in 76-character lines, and check it against a SHA-256 sum before using it. A damaged copy now stops with a message instead of half-applying.
+
+### The header changed between 7.3 and 7.4
+
+| | 7.3 | 7.4 |
+|---|---|---|
+| Header element | `unraid-header-os-version` and `unraid-user-profile` | one `unraid-header` |
+| Class to look for | none | `.unraid-consolidated-header` |
+| Logo width | 224 to 256px | 140 to 160px |
+
+- 7.3 can draw its own fade using `#header.image::before`, which clashes with yours. Writing `#header#header.image` makes your rules win.
+- The login page barely changed over the same versions. Compare the actual files instead of guessing.
+
+### Animating a detailed picture
+
+- CSS animations inside an SVG still run when the SVG is a background image. That's how the horses gallop, the cloak waves and the wheel turns with no extra page elements.
+- Give each joint its own keyframes: move to the joint, rotate, move back. It avoids arguments about `transform-origin`.
+- For something that's always on screen, like the header, use `steps()` so the browser redraws less often.
+- Put a picture you use more than once in a CSS variable, so it's only sent once.
+
+### One scale for every layer
+
+- With `--u` as one unit of artwork, each layer can be its own element and still line up. That lets the sun, its rays and the chariot move separately.
+- Give each layout its own positions for the sun and chariot, and reuse the same rules everywhere else.
+
+### Small things
+
+- For closed shapes such as an O, build the ring from two outlines. Stroking a full circle can leave a nick where the ends meet.
+- If something can scale up, check what shows in the gap behind it.
+- `clip-path: polygon()` can only animate between shapes with the same number of points. Give every step the same point order, and use `evenodd` to cut holes.
+- Two overlapping holes cancel out with `evenodd`, so stop them growing when they touch.
+
+### Several themes on one page
+
+- Have each theme remove its sisters' blocks as well as its own. Then switching is just running another script.
+- Test the whole circle: apply each theme in turn, go back to the first, and check the page matches a clean install.
+
 ## Prompt to get started
 
 > Here is my Unraid login page file and my Unraid version. Build a user script that adds a self-contained CSS theme to it, following the rules in LESSONS.md. No JavaScript, nothing loaded from the internet, and don't change the login form. My theme idea is: ...
 
-Paste in your own copy of `.login.php`, not someone else's. `retro-launch.sh` in this repository is a full working example.
+Paste in your own copy of `.login.php`, not someone else's. Any script in the [themes](themes) folder is a full working example.
