@@ -68,6 +68,7 @@ Each script only runs on the versions listed in its `OK_VERSIONS` setting. On an
 | `HEADER="true"` | Set to `"false"` to keep your own banner. The send-off still works. |
 | `SPLASHDOWN`, `SUNSET`, `SLEEP` or `NIGHTCAP` | The theme's logout scene. Set to `"false"` to turn it off. |
 | `OK_VERSIONS="..."` | Unraid versions the script is allowed to run on. |
+| `CSS_EDITED="false"` | Set to `"true"` if you've changed the CSS in the script. |
 | `DISABLE="false"` | Set to `"true"` and run once to put the stock pages back. |
 
 ## After an Unraid update
@@ -116,7 +117,7 @@ done
 ## If something's wrong
 
 - **Nothing changed:** run it in User Scripts and read the output. It says why it stopped.
-- **"Incomplete or damaged":** part of the script got lost when it was copied. Paste the whole file in again.
+- **"The styling doesn't match the original":** part of the script got lost when it was copied. Paste the whole file in again. If you changed the CSS yourself, set `CSS_EDITED="true"`.
 - **Old page still showing:** refresh with Ctrl+F5.
 - **No banner:** check that Show banner is set to Yes.
 - **No movement:** your device may be set to reduce motion, which turns the animations off.
@@ -124,13 +125,33 @@ done
 - **No send-off:** your browser may not support it yet. Logging back in straight from the logout scene also skips it.
 - **Using a theme.park login page:** these replace it. Turn the theme.park one off so they don't compete.
 
-## Reading the styling
+## What's in the scripts
 
-The CSS is compressed into short lines so that editors and chat apps can't break it when you copy it. Each script checks it's intact before using it. To read it, run the script with `show` on a server with a supported version. It prints the CSS and changes nothing:
+The main script for each theme is plain text, so read it before you run it. Each one has three parts: the settings and checks, the outlines for the lettering, and the CSS.
+
+- **The only encoded parts are the two fonts.** They're binary files, so CSS needs them as base64. You'll find them in the `@font-face` blocks at the top of the styling, marked `font/woff2`.
+- **The styling can't hold PHP or JavaScript.** Both need a `<`, and the script refuses to run if the CSS contains one. The one line of PHP it adds is written out in the script.
+- **Nothing is fetched from the web.** Every `url()` is built in. Search the script for `http` and you'll only find the font licence link and `www.w3.org`, which is a label every SVG has to carry, not a download.
+- **Artwork is SVG inside the CSS.** That's why you'll see `%3C` for `<` and `%23` for `#`, and lines ending in a backslash.
+- **The checksum only catches copying mistakes.** It doesn't tell you whether a script is safe. Reading it does.
+
+### Readable or packed?
+
+Each theme comes in two versions that do exactly the same thing:
+
+| | Readable: `deep-shift.sh` | Packed: `deep-shift-packed.sh` |
+|---|---|---|
+| Use it if | You're not sure. **This is the one to get.** | You've read the other one and want a smaller file to paste |
+| The CSS | Plain text | Compressed, so you can't check it by eye |
+| Size | 126 to 332 KB | 58 to 138 KB |
+
+You don't have to take my word that they match. The packed copy is made from the readable one by [`tools/pack.sh`](tools/pack.sh), and this checks it:
 
 ```
-bash wolf-pack.sh show
+tools/pack.sh --check themes/deep-shift/deep-shift.sh
 ```
+
+**Changing the look:** edit the CSS in the script and set `CSS_EDITED="true"` at the top, so the copy check lets it through. If your version ever gets in the way, `DISABLE="true"` puts the stock pages back.
 
 ## Making your own
 

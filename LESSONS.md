@@ -78,7 +78,10 @@ Notes for anyone building their own theme, or for handing to an AI assistant. Mo
 
 - The first version had lines up to 39,000 characters. On one server it came up with half the artwork and the stock login box. Splitting the long lines on purpose gave exactly the same picture, so that's the likely cause.
 - One stray line break inside a quoted `url("...")` stops the browser reading everything after it.
-- The fix: compress the CSS, encode it as base64 in 76-character lines, and check it against a SHA-256 sum before using it. A damaged copy now stops with a message instead of half-applying.
+- The first fix was to compress the CSS and pack it as base64. It worked, but nobody could read what they were about to run as root, and that's also how malware hides. If you want a packed copy as well, make the readable one the main version and give people a way to check they match.
+- The better fix: keep it as plain text and split long strings with a backslash at the end of each line. CSS joins them back together, and the script stays readable.
+- Refuse to run if the CSS contains a `<`. Then it can't carry PHP or JavaScript. If you need one, such as in `@property`, write it as `\3c `.
+- A checksum is still handy for catching damaged copies. It says nothing about safety, so don't suggest it does.
 
 ### The header changed between 7.3 and 7.4
 
