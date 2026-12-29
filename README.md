@@ -32,6 +32,12 @@ An octopus runs the night shift in a server room at the bottom of the sea. He co
 
 ![Deep shift: an octopus covers his eyes, peeks, then squirts ink and jets away to reveal the dashboard](themes/deep-shift/banner.gif)
 
+### [Drop bear](themes/drop-bear)
+
+A koala sits in a gum tree under the Southern Cross, looking harmless. Log in and find out why there's a warning sign.
+
+![Drop bear: a koala covers his eyes, peeks, then drops onto the screen in a cloud of dust to reveal the dashboard](themes/drop-bear/banner.gif)
+
 ## Which Unraid versions?
 
 | Theme | Script | Run on a live server | Tested on copies of the pages |
@@ -40,6 +46,7 @@ An octopus runs the night shift in a server room at the bottom of the sea. He co
 | Sun chariot | [`sun-chariot.sh`](themes/sun-chariot/sun-chariot.sh) | 7.4.1 | 7.3.3, 7.4.1 |
 | Wolf pack | [`wolf-pack.sh`](themes/wolf-pack/wolf-pack.sh) | 7.4.1 | 7.3.3, 7.4.1 |
 | Deep shift | [`deep-shift.sh`](themes/deep-shift/deep-shift.sh) | 7.4.1 | 7.3.3, 7.4.1 |
+| Drop bear | [`drop-bear.sh`](themes/drop-bear/drop-bear.sh) | 7.4.1 | 7.3.3, 7.4.1 |
 
 Each script only runs on the versions listed in its `OK_VERSIONS` setting. On anything else it leaves your pages alone and sends a notification.
 
@@ -58,7 +65,7 @@ Each script only runs on the versions listed in its `OK_VERSIONS` setting. On an
 6. Press **Run Script**, then log out to see it.
 7. If you're happy with it, set the schedule to **At First Array Start Only**. Unraid resets its web pages on every reboot, so the script has to run again each time.
 
-**Switching themes:** just run a different one. Each script clears out the others first. Only leave one of them scheduled, though, or the last one to run after a reboot wins.
+**Switching themes:** just run a different one. Each script clears out the others first. If you have a copy from before Drop bear was added, download it again or run the [clear-out script](#clear-everything-out) before switching from Drop bear. Only leave one of them scheduled, though, or the last one to run after a reboot wins.
 
 ## Settings
 
@@ -66,7 +73,7 @@ Each script only runs on the versions listed in its `OK_VERSIONS` setting. On an
 |---|---|
 | `SHOW_NAME=""` | Name in the big lettering. Leave it empty to use your server's name. Letters, numbers, spaces and `- . _` only. |
 | `HEADER="true"` | Set to `"false"` to keep your own banner. The send-off still works. |
-| `SPLASHDOWN`, `SUNSET`, `SLEEP` or `NIGHTCAP` | The theme's logout scene. Set to `"false"` to turn it off. |
+| `SPLASHDOWN`, `SUNSET`, `SLEEP`, `NIGHTCAP` or `KIP` | The theme's logout scene. Set to `"false"` to turn it off. |
 | `OK_VERSIONS="..."` | Unraid versions the script is allowed to run on. |
 | `CSS_EDITED="false"` | Set to `"true"` if you've changed the CSS in the script. |
 | `DISABLE="false"` | Set to `"true"` and run once to put the stock pages back. |
@@ -90,6 +97,12 @@ Either:
 
 The scripts only change two web pages that Unraid keeps in memory. They don't write to your array or flash drive.
 
+### Clear everything out
+
+Not sure what's changing your pages? [`tools/clear-login-banner.sh`](tools/clear-login-banner.sh) removes all of these themes and theme.park's login page lines from the two pages. It then lists any user scripts, plugins or `go` file lines that could put a theme back, and leaves those for you to turn off.
+
+Add it as a user script and run it by hand. Set `CHECK_ONLY="true"` first if you only want to see what it finds.
+
 ## Locked out?
 
 The themes only change the web pages, so you can still turn them off over SSH, or with a keyboard and monitor plugged into the server.
@@ -97,7 +110,7 @@ The themes only change the web pages, so you can still turn them off over SSH, o
 **Turn it off for good.** This sets `DISABLE` to `"true"` in every saved copy of these themes and runs it:
 
 ```
-for f in $(grep -lE '^START="<!-- (retro-launch|sun-chariot|wolf-pack|deep-shift) start' /boot/config/plugins/user.scripts/scripts/*/script); do
+for f in $(grep -lE '^START="<!-- (retro-launch|sun-chariot|wolf-pack|deep-shift|drop-bear) start' /boot/config/plugins/user.scripts/scripts/*/script); do
   sed -i 's/^DISABLE="false"/DISABLE="true"/' "$f" && bash "$f"
 done
 ```
@@ -107,7 +120,7 @@ You should see `Stock pages restored.` Then refresh the login page.
 **If that doesn't work,** this takes the theme straight out of the pages. It comes back at the next array start if the script is still scheduled:
 
 ```
-for t in retro-launch sun-chariot wolf-pack deep-shift; do
+for t in retro-launch sun-chariot wolf-pack deep-shift drop-bear; do
   sed -i "/<!-- $t start -->/,/<!-- $t end -->/d" /usr/local/emhttp/plugins/dynamix/include/.login.php /usr/local/emhttp/plugins/dynamix/include/DefaultPageLayout.php
 done
 ```
@@ -159,7 +172,7 @@ tools/pack.sh --check themes/deep-shift/deep-shift.sh
 
 ## Credits
 
-Ideas and testing by me, code and artwork by Claude (Anthropic). Deep shift was Claude's own idea. Scripts are under the [MIT License](LICENSE).
+Ideas and testing by me, code and artwork by Claude (Anthropic). Deep shift and Drop bear were Claude's own ideas. Scripts are under the [MIT License](LICENSE).
 
 The built-in fonts are all under the [SIL Open Font License 1.1](https://openfontlicense.org):
 
@@ -167,5 +180,6 @@ The built-in fonts are all under the [SIL Open Font License 1.1](https://openfon
 - **Sun chariot:** GFS Neohellenic (© 2007 Greek Font Society), cut down to Latin characters and renamed
 - **Wolf pack:** Chakra Petch (© 2018 The Chakra Petch Project Authors), cut down to Latin characters
 - **Deep shift:** Baloo 2 (© 2019 The Baloo 2 Project Authors), cut down to Latin characters, with lettering drawn from Modak (© 2015 Ek Type)
+- **Drop bear:** Baloo 2 again, with lettering drawn from Rye (© 2011 Sorkin Type Co)
 
 Not affiliated with Unraid or NASA.

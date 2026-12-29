@@ -142,7 +142,7 @@ make_logo() {
 # Start clean: drop an earlier copy of this theme, any of its sister themes (so switching is just a
 # matter of running another one), the first separate login and header scripts, and any theme.park one.
 OLD=()
-for t in retro-launch sun-chariot wolf-pack deep-shift '[a-z]*-login' '[a-z]*-header'; do
+for t in retro-launch sun-chariot wolf-pack deep-shift drop-bear '[a-z]*-login' '[a-z]*-header'; do
   OLD+=(-e "/<!-- $t start -->/,/<!-- $t end -->/d")
 done
 sed "${OLD[@]}" -e "/<link data-tp='/d" \
