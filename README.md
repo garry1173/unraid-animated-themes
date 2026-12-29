@@ -107,6 +107,22 @@ Add it as a user script and run it by hand. Set `CHECK_ONLY="true"` first if you
 
 The themes only change the web pages, so you can still turn them off over SSH, or with a keyboard and monitor plugged into the server.
 
+SSH has to be on already, under **Settings > Management Access**, so check that before you need it.
+
+**Quickest way.** Log in as root and run the [clear-out script](#clear-everything-out). This downloads it and runs it:
+
+```
+curl -fsSL -o /tmp/clear.sh https://raw.githubusercontent.com/garry1173/unraid-animated-themes/main/tools/clear-login-banner.sh && bash /tmp/clear.sh
+```
+
+If you've already saved it in User Scripts, this finds it whatever you called it, and doesn't need the internet:
+
+```
+bash "$(grep -l '^#description=Removes login page' /boot/config/plugins/user.scripts/scripts/*/script | head -1)"
+```
+
+Then refresh the login page with Ctrl+F5. A theme that's still scheduled will come back at the next array start, so turn its schedule off once you're in.
+
 **Turn it off for good.** This sets `DISABLE` to `"true"` in every saved copy of these themes and runs it:
 
 ```
